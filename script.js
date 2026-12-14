@@ -129,10 +129,10 @@ const GAME_CONFIG = {
     },
     {
       id: 'cesar',
-      nom: 'Cèsar',
+      nom: 'César',
       descripcio: 'Aparcant la moto al carrer.',
       imatge: 'assets/personatge_9.png',
-      inicials: 'CÈ',
+      inicials: 'CE',
       color: '#ffb703',
       posicioCorrecta: 'C8',
       esVictima: false,
@@ -148,9 +148,9 @@ const GAME_CONFIG = {
     'En Marc és als Lavabos, tocant el vàter.',
     'En Jose és a la Sala de reunions, a la mateixa columna que la punta del cotxe, però NO toca la taula rodona.',
     "L'Albert és al Carrer, tocant la punta del cotxe, i se'l pot veure des del Despatx a través del vidre.",
-    'En Cèsar és al Carrer, tocant la moto.',
-    'En Yahu és al Passadís, en una fila més avall que en Pere.',
-    'En Roger és a la mateixa fila que la impressora.',
+    'En César és al Carrer, tocant la moto.',
+    'En Yahu és al Passadís, en una cantonada.',
+    "En Roger és a la mateixa fila que l'armari.",
   ],
 
   // 7. Definició de les 6 habitacions del plànol (suporta sales en forma de L amb múltiples zones)
@@ -247,12 +247,14 @@ const GAME_CONFIG = {
   ],
 
   // 8. Mobles i objectes foscos del plànol (ocupen caselles on no es pot col·locar cap personatge)
+  // - imatge: ruta dins d'assets/ (PNG amb fons transparent; si no existeix, es dibuixa el bloc fosc amb emoji)
   objectesTauler: [
     {
       id: 'cafetera-nevera',
       nom: 'Cafetera i nevera',
       etiquetaCurta: 'Cafetera / Nevera',
       emoji: '☕🧊',
+      imatge: 'assets/objecte_taula_gran.png',
       caselles: ['A2', 'A3'],
       colIni: 'A',
       filaIni: 2,
@@ -264,6 +266,7 @@ const GAME_CONFIG = {
       nom: 'Taula de la cuina',
       etiquetaCurta: 'Taula',
       emoji: '🪑',
+      imatge: 'assets/objecte_taula_cuina.png',
       caselles: ['C2'],
       colIni: 'C',
       filaIni: 2,
@@ -271,10 +274,11 @@ const GAME_CONFIG = {
       altFiles: 1,
     },
     {
-      id: 'impressora',
-      nom: 'Impressora',
-      etiquetaCurta: 'Impressora',
-      emoji: '🖨️',
+      id: 'armari',
+      nom: 'Armari',
+      etiquetaCurta: 'Armari',
+      emoji: '🗄️',
+      imatge: 'assets/objecte_armari.png',
       caselles: ['F1'],
       colIni: 'F',
       filaIni: 1,
@@ -286,6 +290,7 @@ const GAME_CONFIG = {
       nom: 'Taula rodona',
       etiquetaCurta: 'Taula rodona',
       emoji: '⭕',
+      imatge: 'assets/objecte_taula_gran.png',
       caselles: ['H2', 'H3'],
       colIni: 'H',
       filaIni: 2,
@@ -298,6 +303,7 @@ const GAME_CONFIG = {
       nom: 'Vàter',
       etiquetaCurta: 'Vàter',
       emoji: '🚽',
+      imatge: 'assets/objecte_vater.png',
       caselles: ['A6'],
       colIni: 'A',
       filaIni: 6,
@@ -309,6 +315,7 @@ const GAME_CONFIG = {
       nom: 'Taula del despatx',
       etiquetaCurta: 'Taula',
       emoji: '💻',
+      imatge: 'assets/objecte_taula_gran.png',
       caselles: ['E6', 'E7'],
       colIni: 'E',
       filaIni: 6,
@@ -320,6 +327,7 @@ const GAME_CONFIG = {
       nom: 'Taula del despatx',
       etiquetaCurta: 'Taula',
       emoji: '🖥️',
+      imatge: 'assets/objecte_taula_gran.png',
       caselles: ['H6', 'H7'],
       colIni: 'H',
       filaIni: 6,
@@ -331,6 +339,7 @@ const GAME_CONFIG = {
       nom: 'Moto',
       etiquetaCurta: 'Moto',
       emoji: '🏍️',
+      imatge: 'assets/objecte_moto.png',
       caselles: ['B9', 'C9'],
       colIni: 'B',
       filaIni: 9,
@@ -342,6 +351,7 @@ const GAME_CONFIG = {
       nom: "Punta d'un cotxe",
       etiquetaCurta: 'Cotxe',
       emoji: '🚗',
+      imatge: 'assets/objecte_cotxe.png',
       caselles: ['I9'],
       colIni: 'I',
       filaIni: 9,
@@ -378,6 +388,7 @@ const GAME_CONFIG = {
     modeX: false,
     pickedSuspectId: null,
     imageStatus: {}, // { charId: true | false }
+    furnitureImageStatus: {}, // { objId: true | false }
     customBoardLoaded: false,
   };
 
@@ -567,6 +578,21 @@ const GAME_CONFIG = {
         state.imageStatus[personatge.id] = false;
       };
       img.src = personatge.imatge;
+    });
+
+    GAME_CONFIG.objectesTauler.forEach((obj) => {
+      state.furnitureImageStatus[obj.id] = false;
+      if (!obj.imatge) return;
+
+      const img = new Image();
+      img.onload = () => {
+        state.furnitureImageStatus[obj.id] = true;
+        renderFurnitureLayer();
+      };
+      img.onerror = () => {
+        state.furnitureImageStatus[obj.id] = false;
+      };
+      img.src = obj.imatge;
     });
   }
 
@@ -778,20 +804,35 @@ const GAME_CONFIG = {
       block.style.width = `${(obj.ampleCols / 9) * 100}%`;
       block.style.height = `${(obj.altFiles / 9) * 100}%`;
 
-      const inner = document.createElement('div');
-      inner.className = 'furniture-inner';
+      if (state.furnitureImageStatus[obj.id]) {
+        block.classList.add('has-image');
+        const img = document.createElement('img');
+        img.className = 'furniture-img';
+        img.src = obj.imatge;
+        img.alt = obj.nom;
+        img.draggable = false;
+        img.onerror = () => {
+          state.furnitureImageStatus[obj.id] = false;
+          renderFurnitureLayer();
+        };
+        block.appendChild(img);
+      } else {
+        const inner = document.createElement('div');
+        inner.className = 'furniture-inner';
 
-      const emoji = document.createElement('span');
-      emoji.className = 'furniture-emoji';
-      emoji.textContent = obj.emoji;
+        const emoji = document.createElement('span');
+        emoji.className = 'furniture-emoji';
+        emoji.textContent = obj.emoji;
 
-      const label = document.createElement('span');
-      label.className = 'furniture-label';
-      label.textContent = obj.etiquetaCurta || obj.nom;
+        const label = document.createElement('span');
+        label.className = 'furniture-label';
+        label.textContent = obj.etiquetaCurta || obj.nom;
 
-      inner.appendChild(emoji);
-      inner.appendChild(label);
-      block.appendChild(inner);
+        inner.appendChild(emoji);
+        inner.appendChild(label);
+        block.appendChild(inner);
+      }
+
       els.furnitureLayer.appendChild(block);
     });
 
