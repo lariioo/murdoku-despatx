@@ -11,7 +11,7 @@ const GAME_CONFIG = {
 
   // 2. Imatge de fons del tauler 9x9
   // Si el fitxer no existeix encara, el joc dibuixa automàticament el plànol de reserva
-  // amb les 6 habitacions, els mobles foscos i el vidre vermell entre Despatx i Carrer.
+  // amb les 6 habitacions, els mobles foscos i el vidre entre Despatx i Carrer.
   imatgeTauler: 'assets/tauler.png',
 
   // 3. Regla de victòria:
@@ -143,62 +143,106 @@ const GAME_CONFIG = {
   // 6. Pistes del cas (sense coordenades directes — cal deduir combinant pistes, mobles i vidre!)
   // Nota: «tocant» sempre vol dir en una casella adjacent horitzontal o vertical (no diagonal).
   pistes: [
-    'En Dani és al Despatx, tocant una de les dues taules i enganxat al vidre vermell.',
+    'En Dani és al Despatx, tocant una de les dues taules i enganxat al vidre.',
     "En Luis és al Despatx, també tocant una taula, exactament una fila per sobre d'en Dani i una columna a la seva dreta.",
     'En Marc és als Lavabos, tocant el vàter.',
     'En Jose és a la Sala de reunions, a la mateixa columna que la punta del cotxe, però NO toca la taula rodona.',
-    "L'Albert és al Carrer, tocant la punta del cotxe, i se'l pot veure des del Despatx a través del vidre vermell.",
+    "L'Albert és al Carrer, tocant la punta del cotxe, i se'l pot veure des del Despatx a través del vidre.",
     'En Cèsar és al Carrer, tocant la moto.',
     'En Yahu és al Passadís, en una fila més avall que en Pere.',
     'En Roger és a la mateixa fila que la impressora.',
   ],
 
   // 7. Definició de les 6 habitacions del plànol (suporta sales en forma de L amb múltiples zones)
+  // posicionsEtiqueta: posicions candidates perquè el nom de la sala s'aparti automàticament si hi poses un personatge o una X
   habitacionsFallback: [
     {
       id: 'cuina',
       nom: 'Cuina',
       classe: 'room-cuina',
+      color: '#f3c18b',
       zones: [{ filaIni: 1, filaFi: 3, colIni: 'A', colFi: 'D' }],
-      etiqueta: { topPct: 1.2, leftPct: 1.2 },
+      posicionsEtiqueta: [
+        { topPct: 1.0, leftPct: 1.0, caselles: ['A1', 'B1'] },
+        { topPct: 1.0, leftPct: 23.2, caselles: ['C1', 'D1'] },
+        { topPct: 28.8, leftPct: 12.1, caselles: ['B3', 'C3'] },
+        { topPct: 28.8, leftPct: 23.2, caselles: ['C3', 'D3'] },
+        { topPct: 12.1, leftPct: 34.3, caselles: ['D2'] },
+        { topPct: 1.0, leftPct: 1.0, caselles: ['A1'] },
+      ],
     },
     {
       id: 'passadis',
       nom: 'Passadís',
       classe: 'room-passadis',
+      color: '#dbe685',
       zones: [
         { filaIni: 1, filaFi: 3, colIni: 'E', colFi: 'F' },
         { filaIni: 4, filaFi: 4, colIni: 'A', colFi: 'F' },
       ],
-      etiqueta: { topPct: 34.4, leftPct: 1.2 },
+      posicionsEtiqueta: [
+        { topPct: 34.3, leftPct: 1.0, caselles: ['A4', 'B4'] },
+        { topPct: 34.3, leftPct: 23.2, caselles: ['C4', 'D4'] },
+        { topPct: 34.3, leftPct: 45.4, caselles: ['E4', 'F4'] },
+        { topPct: 12.1, leftPct: 45.4, caselles: ['E2', 'F2'] },
+        { topPct: 23.2, leftPct: 45.4, caselles: ['E3', 'F3'] },
+        { topPct: 1.0, leftPct: 45.4, caselles: ['E1'] },
+      ],
     },
     {
       id: 'reunions',
       nom: 'Sala de reunions',
       classe: 'room-reunions',
+      color: '#8ec9eb',
       zones: [{ filaIni: 1, filaFi: 4, colIni: 'G', colFi: 'I' }],
-      etiqueta: { topPct: 1.2, rightPct: 1.2 },
+      posicionsEtiqueta: [
+        { topPct: 1.0, rightPct: 1.0, caselles: ['G1', 'H1', 'I1'] },
+        { topPct: 40.0, rightPct: 1.0, caselles: ['G4', 'H4', 'I4'] },
+        { topPct: 1.0, rightPct: 1.0, caselles: ['H1', 'I1'] },
+      ],
     },
     {
       id: 'lavabos',
       nom: 'Lavabos',
       classe: 'room-lavabos',
+      color: '#8ce4ea',
       zones: [{ filaIni: 5, filaFi: 7, colIni: 'A', colFi: 'C' }],
-      etiqueta: { topPct: 73.5, leftPct: 1.2 },
+      posicionsEtiqueta: [
+        { topPct: 73.3, leftPct: 1.0, caselles: ['A7', 'B7'] },
+        { topPct: 45.4, leftPct: 12.1, caselles: ['B5', 'C5'] },
+        { topPct: 45.4, leftPct: 1.0, caselles: ['A5', 'B5'] },
+        { topPct: 73.3, leftPct: 12.1, caselles: ['B7', 'C7'] },
+        { topPct: 56.5, leftPct: 12.1, caselles: ['B6', 'C6'] },
+      ],
     },
     {
       id: 'despatx',
       nom: 'Despatx',
       classe: 'room-despatx',
+      color: '#8ad495',
       zones: [{ filaIni: 5, filaFi: 7, colIni: 'D', colFi: 'I' }],
-      etiqueta: { topPct: 45.6, rightPct: 1.2 },
+      posicionsEtiqueta: [
+        { topPct: 45.4, rightPct: 1.0, caselles: ['H5', 'I5'] },
+        { topPct: 45.4, leftPct: 34.3, caselles: ['D5', 'E5'] },
+        { topPct: 45.4, leftPct: 56.5, caselles: ['F5', 'G5'] },
+        { topPct: 56.5, leftPct: 56.5, caselles: ['F6', 'G6'] },
+        { topPct: 56.5, rightPct: 1.0, caselles: ['I6'] },
+      ],
     },
     {
       id: 'carrer',
       nom: 'Carrer',
       classe: 'room-carrer',
+      color: '#bdbab5',
       zones: [{ filaIni: 8, filaFi: 9, colIni: 'A', colFi: 'I' }],
-      etiqueta: { topPct: 79.0, leftPct: 45.8 },
+      posicionsEtiqueta: [
+        { topPct: 78.8, leftPct: 45.4, caselles: ['E8', 'F8'] },
+        { topPct: 78.8, leftPct: 1.0, caselles: ['A8', 'B8'] },
+        { topPct: 78.8, leftPct: 67.6, caselles: ['G8', 'H8'] },
+        { topPct: 95.0, leftPct: 45.4, caselles: ['E9', 'F9'] },
+        { topPct: 95.0, leftPct: 67.6, caselles: ['G9', 'H9'] },
+        { topPct: 78.8, leftPct: 23.2, caselles: ['C8', 'D8'] },
+      ],
     },
   ],
 
@@ -307,8 +351,8 @@ const GAME_CONFIG = {
     },
   ],
 
-  // 9. Vidre vermell que separa el Despatx (fila 7) del Carrer (fila 8)
-  vidreVermell: {
+  // 9. Vidre que separa el Despatx (fila 7) del Carrer (fila 8)
+  vidre: {
     despresDeFila: 7,
     colIni: 'D',
     colFi: 'I',
@@ -362,6 +406,7 @@ const GAME_CONFIG = {
     roomLabelsLayer: document.getElementById('room-labels-layer'),
     furnitureLayer: document.getElementById('furniture-layer'),
     boardGrid: document.getElementById('board-grid'),
+    roomsLegend: document.getElementById('rooms-legend'),
     btnCheck: document.getElementById('btn-check'),
     btnReset: document.getElementById('btn-reset'),
     btnAccuse: document.getElementById('btn-accuse'),
@@ -660,15 +705,57 @@ const GAME_CONFIG = {
     });
   }
 
+  function renderRoomsLegend() {
+    if (!els.roomsLegend) return;
+    els.roomsLegend.innerHTML = '';
+    GAME_CONFIG.habitacionsFallback.forEach((room) => {
+      const pill = document.createElement('span');
+      pill.className = 'room-legend-pill';
+
+      const swatch = document.createElement('span');
+      swatch.className = 'room-legend-swatch';
+      swatch.style.backgroundColor = room.color || '#ffffff';
+
+      pill.appendChild(swatch);
+      pill.appendChild(document.createTextNode(room.nom));
+      els.roomsLegend.appendChild(pill);
+    });
+  }
+
+  function isCellMarked(coord) {
+    return Boolean(state.placements[coord] || state.xMarks.has(coord) || getFurnitureAt(coord));
+  }
+
   function renderRoomLabels() {
     els.roomLabelsLayer.innerHTML = '';
     GAME_CONFIG.habitacionsFallback.forEach((room) => {
+      const candidates = room.posicionsEtiqueta || (room.etiqueta ? [room.etiqueta] : []);
+      if (candidates.length === 0) return;
+
+      // Escull la primera posició lliure de personatges, X i mobles;
+      // si totes tenen alguna marca, escull la menys ocupada i la difumina suaument per sota
+      let bestSpot = candidates[0];
+      let bestBlockedCount = Infinity;
+
+      for (const spot of candidates) {
+        const blocked = (spot.caselles || []).filter((c) => isCellMarked(c)).length;
+        if (blocked === 0) {
+          bestSpot = spot;
+          bestBlockedCount = 0;
+          break;
+        }
+        if (blocked < bestBlockedCount) {
+          bestBlockedCount = blocked;
+          bestSpot = spot;
+        }
+      }
+
       const tag = document.createElement('span');
-      tag.className = 'room-label-tag';
+      tag.className = `room-label-tag${bestBlockedCount > 0 ? ' is-dimmed' : ''}`;
       tag.textContent = room.nom;
-      if (room.etiqueta.topPct !== undefined) tag.style.top = `${room.etiqueta.topPct}%`;
-      if (room.etiqueta.leftPct !== undefined) tag.style.left = `${room.etiqueta.leftPct}%`;
-      if (room.etiqueta.rightPct !== undefined) tag.style.right = `${room.etiqueta.rightPct}%`;
+      if (bestSpot.topPct !== undefined) tag.style.top = `${bestSpot.topPct}%`;
+      if (bestSpot.leftPct !== undefined) tag.style.left = `${bestSpot.leftPct}%`;
+      if (bestSpot.rightPct !== undefined) tag.style.right = `${bestSpot.rightPct}%`;
       els.roomLabelsLayer.appendChild(tag);
     });
   }
@@ -708,8 +795,8 @@ const GAME_CONFIG = {
       els.furnitureLayer.appendChild(block);
     });
 
-    // 2. Vidre vermell (entre Despatx i Carrer)
-    const vidre = GAME_CONFIG.vidreVermell;
+    // 2. Vidre (entre Despatx i Carrer)
+    const vidre = GAME_CONFIG.vidre;
     if (vidre) {
       const cIni = COLS.indexOf(vidre.colIni);
       const cFi = COLS.indexOf(vidre.colFi);
@@ -820,6 +907,7 @@ const GAME_CONFIG = {
 
   function renderBoard() {
     const { conflictCols, conflictRows } = computeConflicts();
+    renderRoomLabels();
 
     // Actualitza etiquetes de coordenades en conflicte
     els.coordCols.querySelectorAll('.coord-label').forEach((el) => {
@@ -1421,7 +1509,7 @@ const GAME_CONFIG = {
     loadState();
     renderHeader();
     renderCoords();
-    renderRoomLabels();
+    renderRoomsLegend();
     renderFurnitureLayer();
     renderActiveTool();
     renderCharacters();

@@ -29,10 +29,19 @@
   --room-despatx: #8ad495;
   --room-carrer: #bdbab5;
 
-  /* Mobles foscos i vidre vermell */
+  /* Mobles foscos i vidre blau translúcid */
   --furniture-bg: #474745;
   --furniture-bg-light: #5c5c59;
-  --glass-red: #ff3b3b;
+  --glass-bg: linear-gradient(
+    125deg,
+    #d8f6ff 0%,
+    #7ad7f6 28%,
+    #eefbff 45%,
+    #5ec9f0 68%,
+    #d4f4ff 86%,
+    #8be0fa 100%
+  );
+  --glass-tag-bg: #e0f7ff;
 
   /* Geometria còmic */
   --border-w: 3px;
@@ -616,16 +625,16 @@ body {
   letter-spacing: 0.01em;
 }
 
-/* Línia vermella del vidre entre Despatx (fila 7) i Carrer (fila 8) */
+/* Vidre translúcid entre Despatx (fila 7) i Carrer (fila 8) */
 .glass-window-bar {
   position: absolute;
-  height: 8px;
+  height: 10px;
   transform: translateY(-50%);
-  background: var(--glass-red);
+  background: var(--glass-bg);
   border-top: 2px solid var(--ink);
   border-bottom: 2px solid var(--ink);
   border-left: 2px solid var(--ink);
-  box-shadow: 0 2px 0 rgba(30, 27, 24, 0.25);
+  box-shadow: 0 2px 0 rgba(30, 27, 24, 0.22);
   z-index: 5;
   display: flex;
   align-items: center;
@@ -639,8 +648,8 @@ body {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  background: var(--glass-red);
-  color: #ffffff;
+  background: var(--glass-tag-bg);
+  color: var(--ink);
   border: 1.5px solid var(--ink);
   border-radius: 999px;
   padding: 0 6px;
@@ -648,18 +657,18 @@ body {
   box-shadow: 1px 1px 0 var(--ink);
 }
 
-/* Capa d'etiquetes d'habitacions (mode plànol de reserva) */
+/* Capa d'etiquetes d'habitacions (per sota de les fitxes i les X, mai les tapa) */
 .room-labels-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 4;
+  z-index: 2;
 }
 
 .room-label-tag {
   position: absolute;
   font-family: var(--font-display);
-  font-size: clamp(0.52rem, 0.95vw, 0.68rem);
+  font-size: clamp(0.5rem, 0.92vw, 0.66rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -670,9 +679,14 @@ body {
   padding: 1px 6px;
   box-shadow: 1.5px 1.5px 0 rgba(30, 27, 24, 0.45);
   white-space: nowrap;
+  transition: top 0.18s ease, left 0.18s ease, right 0.18s ease, opacity 0.18s ease;
 }
 
-/* Graella 9x9 (sense z-index propi perquè les fitxes puguin quedar sobre les etiquetes) */
+.room-label-tag.is-dimmed {
+  opacity: 0.22;
+}
+
+/* Graella 9x9 (sense z-index propi ni a les caselles perquè fitxes i X quedin sempre per sobre de les etiquetes) */
 .board-grid {
   position: relative;
   width: 100%;
@@ -684,7 +698,6 @@ body {
 
 .board-cell {
   position: relative;
-  z-index: 1;
   border: 1.5px solid rgba(30, 27, 24, 0.22);
   display: flex;
   align-items: center;
@@ -705,11 +718,6 @@ body {
   outline: none;
   box-shadow: inset 0 0 0 3px #1e1b18;
   z-index: 7;
-}
-
-.board-cell.has-token,
-.board-cell.has-x {
-  z-index: 6;
 }
 
 .board-cell.is-furniture {
@@ -858,6 +866,38 @@ body {
   line-height: 1;
 }
 
+/* Llegenda d'habitacions per colors (sempre visible, mai tapada) */
+.rooms-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.room-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+
+.room-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1.5px solid var(--ink);
+  flex-shrink: 0;
+}
+
 /* Llegenda i botonera inferior del tauler */
 .board-legend {
   display: flex;
@@ -901,9 +941,9 @@ body {
 
 .legend-glass-line {
   display: inline-block;
-  width: 18px;
-  height: 6px;
-  background: var(--glass-red);
+  width: 22px;
+  height: 7px;
+  background: var(--glass-bg);
   border: 1.5px solid var(--ink);
   border-radius: 999px;
 }
