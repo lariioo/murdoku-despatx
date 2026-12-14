@@ -4,10 +4,10 @@
 
 const GAME_CONFIG = {
   // 1. Títol, etiqueta superior i premissa del cas
-  titol: 'El misteri del tàper de croquetes',
-  subtitol: "EXPEDIENT D'AMIC INVISIBLE",
+  titol: 'Un cafè amb gust tràgic',
+  subtitol: "EXPEDIENT DOSI",
   premissa:
-    "Algú s'ha menjat el tàper de croquetes d'en Pere! Només hi pot haver un personatge per fila i un per columna, i ningú no pot trepitjar els mobles foscos. El culpable és l'única persona que es troba sola a la mateixa habitació que en Pere.",
+    "Algú ha matat en Pere! Qui haurà sigut? Només hi pot haver un personatge per fila i un per columna, i ningú no pot trepitjar els mobles/objectes. El culpable és l'única persona que es troba sola a la mateixa habitació que en Pere.",
 
   // 2. Imatge de fons del tauler 9x9
   // Si el fitxer no existeix encara, el joc dibuixa automàticament el plànol de reserva
@@ -24,7 +24,7 @@ const GAME_CONFIG = {
     titolModal: 'Cas resolt, superdetectiu!',
     titolCarta: 'Missatge del teu Amic Invisible',
     cosCarta:
-      "Enhorabona! Has descobert qui no s'ha pogut resistir a les croquetes d'en Pere a la cuina.\n\nEspero que t'hagis divertit resolent aquest Murdoku del despatx fet especialment per a tu. Ara ja et mereixes el teu regal real... i un bon cafè (sense que ningú et robi el tàper)!",
+      "Enhorabona! Has descobert qui ha matat en Pere a la cuina.\n\nEspero que t'hagis divertit resolent aquest Murdoku del despatx fet especialment per a tu. Recorda vigilar a la cuina!",
     signatura: '— El teu Amic Invisible 🎁✨',
   },
 
@@ -42,7 +42,7 @@ const GAME_CONFIG = {
     {
       id: 'pere',
       nom: 'Pere',
-      descripcio: 'Calvo, fent un cafè.',
+      descripcio: 'Estava fent un café quan l\'han matat.',
       imatge: 'assets/personatge_1.png',
       inicials: 'PE',
       color: '#ffd166',
@@ -53,7 +53,7 @@ const GAME_CONFIG = {
     {
       id: 'marc',
       nom: 'Marc',
-      descripcio: 'Menja molt, està al lavabo fent un «PUsuari» (cagant).',
+      descripcio: 'Diu que ha portat un formatge boníssim (caducat).',
       imatge: 'assets/personatge_2.png',
       inicials: 'MA',
       color: '#8ce4ea',
@@ -75,7 +75,7 @@ const GAME_CONFIG = {
     {
       id: 'dani',
       nom: 'Dani',
-      descripcio: 'Amb el MacBook fent builds que no funcionen.',
+      descripcio: 'Diu que estava amb el MacBook (fent builds que no funcionen).',
       imatge: 'assets/personatge_4.png',
       inicials: 'DA',
       color: '#95d5b2',
@@ -86,7 +86,7 @@ const GAME_CONFIG = {
     {
       id: 'albert',
       nom: 'Albert',
-      descripcio: 'Fent una «putivuelta» pel carrer.',
+      descripcio: 'Fent una «putivuelta».',
       imatge: 'assets/personatge_5.png',
       inicials: 'AL',
       color: '#ffa69e',
@@ -97,7 +97,7 @@ const GAME_CONFIG = {
     {
       id: 'jose',
       nom: 'Jose',
-      descripcio: 'A la sala de reunions.',
+      descripcio: 'Diu que estava en una reunió.',
       imatge: 'assets/personatge_6.png',
       inicials: 'JO',
       color: '#8ecae6',
@@ -108,7 +108,7 @@ const GAME_CONFIG = {
     {
       id: 'roger',
       nom: 'Roger',
-      descripcio: 'Fent un cafè (molt tranquil... massa).',
+      descripcio: 'Diu que estava reunit amb l\'Aleu.',
       imatge: 'assets/personatge_7.png',
       inicials: 'RO',
       color: '#ff9ebb',
@@ -119,7 +119,7 @@ const GAME_CONFIG = {
     {
       id: 'luis',
       nom: 'Luis',
-      descripcio: 'Fent una pujada de projectes al servidor.',
+      descripcio: 'Diu que estava fent una pujada urgent al servidor.',
       imatge: 'assets/personatge_8.png',
       inicials: 'LU',
       color: '#cdb4db',
@@ -130,7 +130,7 @@ const GAME_CONFIG = {
     {
       id: 'cesar',
       nom: 'César',
-      descripcio: 'Aparcant la moto al carrer.',
+      descripcio: 'Diu que estava aparcant la moto al carrer.',
       imatge: 'assets/personatge_9.png',
       inicials: 'CE',
       color: '#ffb703',
@@ -144,12 +144,12 @@ const GAME_CONFIG = {
   // Nota: «tocant» sempre vol dir en una casella adjacent horitzontal o vertical (no diagonal).
   pistes: [
     'En Dani és al Despatx, tocant una de les dues taules i enganxat al vidre.',
+    'En Marc està sol a una de les sales.',
+    'En Jose és en alguna cantonada de la Sala de reunions.',
     "En Luis és al Despatx, també tocant una taula, exactament una fila per sobre d'en Dani i una columna a la seva dreta.",
-    'En Marc és als Lavabos, tocant el vàter.',
-    'En Jose és a la Sala de reunions, a la mateixa columna que la punta del cotxe, però NO toca la taula rodona.',
-    "L'Albert és al Carrer, tocant la punta del cotxe, i se'l pot veure des del Despatx a través del vidre.",
+    "L'Albert és al Carrer, al cantó del cotxe, i se'l pot veure des del Despatx a través del vidre.",
     'En César és al Carrer, tocant la moto.',
-    'En Yahu és al Passadís, en una cantonada.',
+    'En Yahu és al Passadís, una fila sota del Pere.',
     "En Roger és a la mateixa fila que l'armari.",
   ],
 
@@ -894,6 +894,7 @@ const GAME_CONFIG = {
       card.type = 'button';
       card.className = 'char-card';
       card.id = `char-card-${personatge.id}`;
+      card.style.setProperty('--char-color', personatge.color || '#ffd24c');
       card.setAttribute('role', 'option');
       card.setAttribute('aria-selected', String(isSelected));
 
@@ -902,44 +903,36 @@ const GAME_CONFIG = {
       if (pos && !isFixed) card.classList.add('is-placed');
 
       const avatar = createAvatarElement(personatge, 'char-avatar');
-
-      const info = document.createElement('div');
-      info.className = 'char-info';
-
-      const nameRow = document.createElement('div');
-      nameRow.className = 'char-name-row';
-
-      const nameEl = document.createElement('span');
-      nameEl.className = 'char-name';
-      nameEl.textContent = personatge.nom;
-      nameRow.appendChild(nameEl);
+      card.appendChild(avatar);
 
       if (isFixed) {
         const badge = document.createElement('span');
         badge.className = 'char-status-badge badge-fixed';
-        badge.textContent = `🔒 ${personatge.posicioCorrecta} · Víctima`;
-        nameRow.appendChild(badge);
+        badge.textContent = `🔒 ${personatge.posicioCorrecta}`;
+        badge.title = `Víctima fixa a ${personatge.posicioCorrecta}`;
+        card.appendChild(badge);
       } else if (isSelected) {
         const badge = document.createElement('span');
         badge.className = 'char-status-badge badge-selected';
-        badge.textContent = pos ? `Mou (${pos})` : 'Seleccionat';
-        nameRow.appendChild(badge);
+        badge.textContent = pos ? `Mou (${pos})` : 'Actiu';
+        card.appendChild(badge);
       } else if (pos) {
         const badge = document.createElement('span');
         badge.className = 'char-status-badge badge-placed';
         badge.textContent = `✓ ${pos}`;
-        nameRow.appendChild(badge);
+        card.appendChild(badge);
       }
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'char-name';
+      nameEl.textContent = personatge.nom;
 
       const descEl = document.createElement('p');
       descEl.className = 'char-desc';
       descEl.textContent = personatge.descripcio;
 
-      info.appendChild(nameRow);
-      info.appendChild(descEl);
-
-      card.appendChild(avatar);
-      card.appendChild(info);
+      card.appendChild(nameEl);
+      card.appendChild(descEl);
 
       card.addEventListener('click', () => handleCharacterClick(personatge));
       els.charactersList.appendChild(card);
@@ -1513,6 +1506,7 @@ const GAME_CONFIG = {
     els.btnAccuse.addEventListener('click', openAccuseModal);
     els.btnConfirmAccuse.addEventListener('click', handleConfirmAccusation);
     els.btnMoreConfetti.addEventListener('click', launchConfetti);
+    els.feedbackBanner.addEventListener('click', hideFeedback);
 
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
@@ -1544,6 +1538,19 @@ const GAME_CONFIG = {
     });
 
     window.addEventListener('resize', resizeConfettiCanvas);
+
+    // Bloqueja el zoom accidental en mòbils (pinch-to-zoom a iOS/Android)
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
   }
 
   function init() {
