@@ -7,11 +7,11 @@ const GAME_CONFIG = {
   titol: 'El misteri del tàper de croquetes',
   subtitol: "EXPEDIENT D'AMIC INVISIBLE",
   premissa:
-    "Algú s'ha menjat el tàper de croquetes d'en Jordi. Només hi pot haver un personatge per fila i un per columna. El culpable és l'única persona que es troba sola a la mateixa habitació que en Jordi.",
+    "Algú s'ha menjat el tàper de croquetes d'en Pere! Només hi pot haver un personatge per fila i un per columna, i ningú no pot trepitjar els mobles foscos. El culpable és l'única persona que es troba sola a la mateixa habitació que en Pere.",
 
   // 2. Imatge de fons del tauler 9x9
-  // Si el fitxer no existeix encara, el joc mostrarà automàticament un plànol de reserva
-  // amb les 6 habitacions pintades i els 3 objectes (☕ C3, 🪴 I4, 🖨️ B5).
+  // Si el fitxer no existeix encara, el joc dibuixa automàticament el plànol de reserva
+  // amb les 6 habitacions, els mobles foscos i el vidre vermell entre Despatx i Carrer.
   imatgeTauler: 'assets/tauler.png',
 
   // 3. Regla de victòria:
@@ -24,7 +24,7 @@ const GAME_CONFIG = {
     titolModal: 'Cas resolt, superdetectiu!',
     titolCarta: 'Missatge del teu Amic Invisible',
     cosCarta:
-      "Enhorabona! Has descobert qui no s'ha pogut resistir a les croquetes d'en Jordi.\n\nEspero que t'hagis divertit resolent aquest petit Murdoku del despatx fet especialment per a tu. Ara ja et mereixes el teu regal real... i unes bones croquetes!",
+      "Enhorabona! Has descobert qui no s'ha pogut resistir a les croquetes d'en Pere a la cuina.\n\nEspero que t'hagis divertit resolent aquest Murdoku del despatx fet especialment per a tu. Ara ja et mereixes el teu regal real... i un bon cafè (sense que ningú et robi el tàper)!",
     signatura: '— El teu Amic Invisible 🎁✨',
   },
 
@@ -40,188 +40,280 @@ const GAME_CONFIG = {
   // - esCulpable: true per al culpable del cas
   personatges: [
     {
-      id: 'jordi',
-      nom: 'Jordi',
-      descripcio: 'Només volia dinar tranquil.',
+      id: 'pere',
+      nom: 'Pere',
+      descripcio: 'Calvo, fent un cafè.',
       imatge: 'assets/personatge_1.png',
-      inicials: 'JO',
+      inicials: 'PE',
       color: '#ffd166',
-      posicioCorrecta: 'B1',
+      posicioCorrecta: 'B2',
       esVictima: true,
       esCulpable: false,
     },
     {
       id: 'marc',
       nom: 'Marc',
-      descripcio: 'Sempre atrapat en una reunió.',
+      descripcio: 'Menja molt, està al lavabo fent un «PUsuari» (cagant).',
       imatge: 'assets/personatge_2.png',
       inicials: 'MA',
-      color: '#8ecae6',
-      posicioCorrecta: 'F2',
-      esVictima: false,
-      esCulpable: false,
-    },
-    {
-      id: 'marta',
-      nom: 'Marta',
-      descripcio: 'Sospitosament fan de les croquetes.',
-      imatge: 'assets/personatge_3.png',
-      inicials: 'MT',
-      color: '#ff9ebb',
-      posicioCorrecta: 'D3',
-      esVictima: false,
-      esCulpable: true,
-    },
-    {
-      id: 'laia',
-      nom: 'Laia',
-      descripcio: 'Es coneix tots els xafardeigs del passadís.',
-      imatge: 'assets/personatge_4.png',
-      inicials: 'LA',
-      color: '#cdb4db',
-      posicioCorrecta: 'H4',
-      esVictima: false,
-      esCulpable: false,
-    },
-    {
-      id: 'pau',
-      nom: 'Pau',
-      descripcio: "Enganxat a l'Excel des de les 8 del matí.",
-      imatge: 'assets/personatge_5.png',
-      inicials: 'PA',
-      color: '#95d5b2',
+      color: '#8ce4ea',
       posicioCorrecta: 'A5',
       esVictima: false,
       esCulpable: false,
     },
     {
-      id: 'anna',
-      nom: 'Anna',
-      descripcio: 'Desapareix misteriosament cada migdia.',
+      id: 'yahu',
+      nom: 'Yahu',
+      descripcio: 'No treballa, ni ho fa veure.',
+      imatge: 'assets/personatge_3.png',
+      inicials: 'YA',
+      color: '#dbe685',
+      posicioCorrecta: 'E3',
+      esVictima: false,
+      esCulpable: false,
+    },
+    {
+      id: 'dani',
+      nom: 'Dani',
+      descripcio: 'Amb el MacBook fent builds que no funcionen.',
+      imatge: 'assets/personatge_4.png',
+      inicials: 'DA',
+      color: '#95d5b2',
+      posicioCorrecta: 'F7',
+      esVictima: false,
+      esCulpable: false,
+    },
+    {
+      id: 'albert',
+      nom: 'Albert',
+      descripcio: 'Fent una «putivuelta» pel carrer.',
+      imatge: 'assets/personatge_5.png',
+      inicials: 'AL',
+      color: '#ffa69e',
+      posicioCorrecta: 'H9',
+      esVictima: false,
+      esCulpable: false,
+    },
+    {
+      id: 'jose',
+      nom: 'Jose',
+      descripcio: 'A la sala de reunions.',
       imatge: 'assets/personatge_6.png',
-      inicials: 'AN',
-      color: '#80ed99',
+      inicials: 'JO',
+      color: '#8ecae6',
+      posicioCorrecta: 'I4',
+      esVictima: false,
+      esCulpable: false,
+    },
+    {
+      id: 'roger',
+      nom: 'Roger',
+      descripcio: 'Fent un cafè (molt tranquil... massa).',
+      imatge: 'assets/personatge_7.png',
+      inicials: 'RO',
+      color: '#ff9ebb',
+      posicioCorrecta: 'D1',
+      esVictima: false,
+      esCulpable: true,
+    },
+    {
+      id: 'luis',
+      nom: 'Luis',
+      descripcio: 'Fent una pujada de projectes al servidor.',
+      imatge: 'assets/personatge_8.png',
+      inicials: 'LU',
+      color: '#cdb4db',
       posicioCorrecta: 'G6',
       esVictima: false,
       esCulpable: false,
     },
     {
-      id: 'pol',
-      nom: 'Pol',
-      descripcio: 'Diu que està treballant però mira memes.',
-      imatge: 'assets/personatge_7.png',
-      inicials: 'PO',
+      id: 'cesar',
+      nom: 'Cèsar',
+      descripcio: 'Aparcant la moto al carrer.',
+      imatge: 'assets/personatge_9.png',
+      inicials: 'CÈ',
       color: '#ffb703',
-      posicioCorrecta: 'E7',
-      esVictima: false,
-      esCulpable: false,
-    },
-    {
-      id: 'clara',
-      nom: 'Clara',
-      descripcio: "Surt a prendre l'aire cada 20 minuts.",
-      imatge: 'assets/personatge_8.png',
-      inicials: 'CL',
-      color: '#ffa69e',
       posicioCorrecta: 'C8',
       esVictima: false,
       esCulpable: false,
     },
-    {
-      id: 'david',
-      nom: 'David',
-      descripcio: "Sempre arriba tard d'esmorzar.",
-      imatge: 'assets/personatge_9.png',
-      inicials: 'DA',
-      color: '#a9def9',
-      posicioCorrecta: 'I9',
-      esVictima: false,
-      esCulpable: false,
-    },
   ],
 
-  // 6. Pistes del cas (amb casella de verificació per anar-les ratllant)
+  // 6. Pistes del cas (sense coordenades directes — cal deduir combinant pistes, mobles i vidre!)
+  // Nota: «tocant» sempre vol dir en una casella adjacent horitzontal o vertical (no diagonal).
   pistes: [
-    "En David és a l'extrem inferior dret del tauler (I9, al Carrer).",
-    "La Laia és al Passadís, just a l'esquerra de la Planta gegant (I4).",
-    "En Pau és al Despatx, just a l'esquerra de la Impressora (B5).",
-    'La Clara és al Carrer, a la mateixa columna que la Cafetera (C3).',
-    'La Marta és just a la dreta de la Cafetera (C3).',
-    "L'Anna és al Bany.",
-    "En Pol és al Despatx, exactament una fila per sota de l'Anna.",
-    "En Marc és a la Sala de reunions, i en Pol és a la columna immediatament a l'esquerra d'en Marc.",
+    'En Dani és al Despatx, tocant una de les dues taules i enganxat al vidre vermell.',
+    "En Luis és al Despatx, també tocant una taula, exactament una fila per sobre d'en Dani i una columna a la seva dreta.",
+    'En Marc és als Lavabos, tocant el vàter.',
+    'En Jose és a la Sala de reunions, a la mateixa columna que la punta del cotxe, però NO toca la taula rodona.',
+    "L'Albert és al Carrer, tocant la punta del cotxe, i se'l pot veure des del Despatx a través del vidre vermell.",
+    'En Cèsar és al Carrer, tocant la moto.',
+    'En Yahu és al Passadís, en una fila més avall que en Pere.',
+    'En Roger és a la mateixa fila que la impressora.',
   ],
 
-  // 7. Definició del plànol de reserva (només s'utilitza si no existeix assets/tauler.png)
+  // 7. Definició de les 6 habitacions del plànol (suporta sales en forma de L amb múltiples zones)
   habitacionsFallback: [
     {
       id: 'cuina',
       nom: 'Cuina',
       classe: 'room-cuina',
-      filaIni: 1,
-      filaFi: 3,
-      colIni: 'A',
-      colFi: 'D',
+      zones: [{ filaIni: 1, filaFi: 3, colIni: 'A', colFi: 'D' }],
       etiqueta: { topPct: 1.2, leftPct: 1.2 },
-    },
-    {
-      id: 'reunions',
-      nom: 'Sala de reunions',
-      classe: 'room-reunions',
-      filaIni: 1,
-      filaFi: 3,
-      colIni: 'E',
-      colFi: 'I',
-      etiqueta: { topPct: 1.2, leftPct: 45.6 },
     },
     {
       id: 'passadis',
       nom: 'Passadís',
       classe: 'room-passadis',
-      filaIni: 4,
-      filaFi: 4,
-      colIni: 'A',
-      colFi: 'I',
+      zones: [
+        { filaIni: 1, filaFi: 3, colIni: 'E', colFi: 'F' },
+        { filaIni: 4, filaFi: 4, colIni: 'A', colFi: 'F' },
+      ],
       etiqueta: { topPct: 34.4, leftPct: 1.2 },
+    },
+    {
+      id: 'reunions',
+      nom: 'Sala de reunions',
+      classe: 'room-reunions',
+      zones: [{ filaIni: 1, filaFi: 4, colIni: 'G', colFi: 'I' }],
+      etiqueta: { topPct: 1.2, rightPct: 1.2 },
+    },
+    {
+      id: 'lavabos',
+      nom: 'Lavabos',
+      classe: 'room-lavabos',
+      zones: [{ filaIni: 5, filaFi: 7, colIni: 'A', colFi: 'C' }],
+      etiqueta: { topPct: 73.5, leftPct: 1.2 },
     },
     {
       id: 'despatx',
       nom: 'Despatx',
       classe: 'room-despatx',
-      filaIni: 5,
-      filaFi: 7,
-      colIni: 'A',
-      colFi: 'F',
-      etiqueta: { topPct: 73.2, leftPct: 1.2 },
-    },
-    {
-      id: 'bany',
-      nom: 'Bany',
-      classe: 'room-bany',
-      filaIni: 5,
-      filaFi: 7,
-      colIni: 'G',
-      colFi: 'I',
-      etiqueta: { topPct: 45.6, leftPct: 67.8 },
+      zones: [{ filaIni: 5, filaFi: 7, colIni: 'D', colFi: 'I' }],
+      etiqueta: { topPct: 45.6, rightPct: 1.2 },
     },
     {
       id: 'carrer',
       nom: 'Carrer',
       classe: 'room-carrer',
-      filaIni: 8,
-      filaFi: 9,
-      colIni: 'A',
-      colFi: 'I',
-      etiqueta: { topPct: 78.8, leftPct: 1.2 },
+      zones: [{ filaIni: 8, filaFi: 9, colIni: 'A', colFi: 'I' }],
+      etiqueta: { topPct: 79.0, leftPct: 45.8 },
     },
   ],
 
-  // 8. Objectes de referència del plànol de reserva
-  objectesFallback: [
-    { coord: 'C3', emoji: '☕', nom: 'Cafetera' },
-    { coord: 'I4', emoji: '🪴', nom: 'Planta' },
-    { coord: 'B5', emoji: '🖨️', nom: 'Impressora' },
+  // 8. Mobles i objectes foscos del plànol (ocupen caselles on no es pot col·locar cap personatge)
+  objectesTauler: [
+    {
+      id: 'cafetera-nevera',
+      nom: 'Cafetera i nevera',
+      etiquetaCurta: 'Cafetera / Nevera',
+      emoji: '☕🧊',
+      caselles: ['A2', 'A3'],
+      colIni: 'A',
+      filaIni: 2,
+      ampleCols: 1,
+      altFiles: 2,
+    },
+    {
+      id: 'taula-cuina',
+      nom: 'Taula de la cuina',
+      etiquetaCurta: 'Taula',
+      emoji: '🪑',
+      caselles: ['C2'],
+      colIni: 'C',
+      filaIni: 2,
+      ampleCols: 1,
+      altFiles: 1,
+    },
+    {
+      id: 'impressora',
+      nom: 'Impressora',
+      etiquetaCurta: 'Impressora',
+      emoji: '🖨️',
+      caselles: ['F1'],
+      colIni: 'F',
+      filaIni: 1,
+      ampleCols: 1,
+      altFiles: 1,
+    },
+    {
+      id: 'taula-rodona',
+      nom: 'Taula rodona',
+      etiquetaCurta: 'Taula rodona',
+      emoji: '⭕',
+      caselles: ['H2', 'H3'],
+      colIni: 'H',
+      filaIni: 2,
+      ampleCols: 1,
+      altFiles: 2,
+      estil: 'round',
+    },
+    {
+      id: 'vater',
+      nom: 'Vàter',
+      etiquetaCurta: 'Vàter',
+      emoji: '🚽',
+      caselles: ['A6'],
+      colIni: 'A',
+      filaIni: 6,
+      ampleCols: 1,
+      altFiles: 1,
+    },
+    {
+      id: 'taula-despatx-1',
+      nom: 'Taula del despatx',
+      etiquetaCurta: 'Taula',
+      emoji: '💻',
+      caselles: ['E6', 'E7'],
+      colIni: 'E',
+      filaIni: 6,
+      ampleCols: 1,
+      altFiles: 2,
+    },
+    {
+      id: 'taula-despatx-2',
+      nom: 'Taula del despatx',
+      etiquetaCurta: 'Taula',
+      emoji: '🖥️',
+      caselles: ['H6', 'H7'],
+      colIni: 'H',
+      filaIni: 6,
+      ampleCols: 1,
+      altFiles: 2,
+    },
+    {
+      id: 'moto',
+      nom: 'Moto',
+      etiquetaCurta: 'Moto',
+      emoji: '🏍️',
+      caselles: ['B9', 'C9'],
+      colIni: 'B',
+      filaIni: 9,
+      ampleCols: 2,
+      altFiles: 1,
+    },
+    {
+      id: 'cotxe',
+      nom: "Punta d'un cotxe",
+      etiquetaCurta: 'Cotxe',
+      emoji: '🚗',
+      caselles: ['I9'],
+      colIni: 'I',
+      filaIni: 9,
+      ampleCols: 1,
+      altFiles: 1,
+      estil: 'corner-car',
+    },
   ],
+
+  // 9. Vidre vermell que separa el Despatx (fila 7) del Carrer (fila 8)
+  vidreVermell: {
+    despresDeFila: 7,
+    colIni: 'D',
+    colFi: 'I',
+    etiqueta: 'Vidre',
+  },
 };
 
 /* ==========================================================================
@@ -231,11 +323,11 @@ const GAME_CONFIG = {
 (() => {
   const COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
   const ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-  const STORAGE_KEY = `murdoku_estat_${GAME_CONFIG.titol.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+  const STORAGE_KEY = `murdoku_v2_${GAME_CONFIG.titol.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
 
   // Estat de la partida
   const state = {
-    placements: {}, // { 'B1': 'jordi', 'D3': 'marta', ... }
+    placements: {}, // { 'B2': 'pere', 'D1': 'roger', ... }
     xMarks: new Set(), // Set<'A1' | ...>
     checkedClues: new Set(), // Set<number>
     selectedCharId: null,
@@ -244,6 +336,14 @@ const GAME_CONFIG = {
     imageStatus: {}, // { charId: true | false }
     customBoardLoaded: false,
   };
+
+  // Mapa ràpid de caselles ocupades per mobles
+  const furnitureByCoord = new Map();
+  GAME_CONFIG.objectesTauler.forEach((obj) => {
+    obj.caselles.forEach((coord) => {
+      furnitureByCoord.set(coord, obj);
+    });
+  });
 
   // Referències al DOM
   const els = {
@@ -260,8 +360,8 @@ const GAME_CONFIG = {
     coordRows: document.getElementById('coord-rows'),
     boardStage: document.getElementById('board-stage'),
     roomLabelsLayer: document.getElementById('room-labels-layer'),
+    furnitureLayer: document.getElementById('furniture-layer'),
     boardGrid: document.getElementById('board-grid'),
-    legendObjects: document.getElementById('legend-objects'),
     btnCheck: document.getElementById('btn-check'),
     btnReset: document.getElementById('btn-reset'),
     btnAccuse: document.getElementById('btn-accuse'),
@@ -269,6 +369,7 @@ const GAME_CONFIG = {
     cluesProgress: document.getElementById('clues-progress'),
     // Modals
     modalAcusar: document.getElementById('modal-acusar'),
+    modalAcusarSubtitle: document.getElementById('modal-acusar-subtitle'),
     suspectsGrid: document.getElementById('suspects-grid'),
     accuseFeedback: document.getElementById('accuse-feedback'),
     btnConfirmAccuse: document.getElementById('btn-confirm-accuse'),
@@ -280,12 +381,13 @@ const GAME_CONFIG = {
     victoryGiftSignature: document.getElementById('victory-gift-signature'),
     btnMoreConfetti: document.getElementById('btn-more-confetti'),
     modalReiniciar: document.getElementById('modal-reiniciar'),
+    modalReiniciarSubtitle: document.getElementById('modal-reiniciar-subtitle'),
     btnConfirmReset: document.getElementById('btn-confirm-reset'),
     confettiCanvas: document.getElementById('confetti-canvas'),
   };
 
   /* ------------------------------------------------------------------------
-     UTILITATS DE PERSONATGES I COORDENADES
+     UTILITATS DE PERSONATGES, HABITACIONS I MOBLES
      ------------------------------------------------------------------------ */
 
   function getCharacterById(id) {
@@ -294,10 +396,6 @@ const GAME_CONFIG = {
 
   function getVictim() {
     return GAME_CONFIG.personatges.find((p) => p.esVictima) || GAME_CONFIG.personatges[0];
-  }
-
-  function getCulprit() {
-    return GAME_CONFIG.personatges.find((p) => p.esCulpable) || null;
   }
 
   function getCharacterPosition(charId) {
@@ -310,16 +408,18 @@ const GAME_CONFIG = {
   function getRoomAt(colLetter, rowNum) {
     const colIdx = COLS.indexOf(colLetter);
     return (
-      GAME_CONFIG.habitacionsFallback.find((room) => {
-        const cIni = COLS.indexOf(room.colIni);
-        const cFi = COLS.indexOf(room.colFi);
-        return rowNum >= room.filaIni && rowNum <= room.filaFi && colIdx >= cIni && colIdx <= cFi;
-      }) || null
+      GAME_CONFIG.habitacionsFallback.find((room) =>
+        room.zones.some((z) => {
+          const cIni = COLS.indexOf(z.colIni);
+          const cFi = COLS.indexOf(z.colFi);
+          return rowNum >= z.filaIni && rowNum <= z.filaFi && colIdx >= cIni && colIdx <= cFi;
+        })
+      ) || null
     );
   }
 
-  function getObjectAt(coord) {
-    return GAME_CONFIG.objectesFallback.find((obj) => obj.coord === coord) || null;
+  function getFurnitureAt(coord) {
+    return furnitureByCoord.get(coord) || null;
   }
 
   function isFixedCell(coord) {
@@ -328,7 +428,7 @@ const GAME_CONFIG = {
   }
 
   /* ------------------------------------------------------------------------
-     PERSISTÈNCIA LOCAL (PER NO PERDRE EL PROGRÉS SI ES RECARREGA LA PÀGINA)
+     PERSISTÈNCIA LOCAL
      ------------------------------------------------------------------------ */
 
   function saveState() {
@@ -357,13 +457,15 @@ const GAME_CONFIG = {
         if (parsed && typeof parsed === 'object') {
           if (parsed.placements && typeof parsed.placements === 'object') {
             for (const [coord, charId] of Object.entries(parsed.placements)) {
-              if (getCharacterById(charId)) {
+              if (getCharacterById(charId) && !getFurnitureAt(coord)) {
                 state.placements[coord] = charId;
               }
             }
           }
           if (Array.isArray(parsed.xMarks)) {
-            parsed.xMarks.forEach((coord) => state.xMarks.add(coord));
+            parsed.xMarks.forEach((coord) => {
+              if (!getFurnitureAt(coord)) state.xMarks.add(coord);
+            });
           }
           if (Array.isArray(parsed.checkedClues)) {
             parsed.checkedClues.forEach((idx) => state.checkedClues.add(idx));
@@ -391,7 +493,6 @@ const GAME_CONFIG = {
      ------------------------------------------------------------------------ */
 
   function probeCustomImages() {
-    // 1. Imatge de fons del tauler
     if (GAME_CONFIG.imatgeTauler) {
       const boardImg = new Image();
       boardImg.onload = () => {
@@ -407,7 +508,6 @@ const GAME_CONFIG = {
       boardImg.src = GAME_CONFIG.imatgeTauler;
     }
 
-    // 2. Retrats dels 9 personatges
     GAME_CONFIG.personatges.forEach((personatge) => {
       state.imageStatus[personatge.id] = false;
       if (!personatge.imatge) return;
@@ -528,14 +628,16 @@ const GAME_CONFIG = {
      ------------------------------------------------------------------------ */
 
   function renderHeader() {
+    const victim = getVictim();
     document.title = `Murdoku — ${GAME_CONFIG.titol}`;
     els.caseSubtitle.textContent = GAME_CONFIG.subtitol;
     els.caseTitle.textContent = GAME_CONFIG.titol;
     els.casePremise.textContent = GAME_CONFIG.premissa;
 
-    els.legendObjects.textContent = GAME_CONFIG.objectesFallback
-      .map((obj) => `${obj.emoji} ${obj.coord}`)
-      .join(' · ');
+    if (victim) {
+      els.modalAcusarSubtitle.textContent = `Escull el sospitós que creus que és l'única persona sola a la mateixa habitació que en ${victim.nom}.`;
+      els.modalReiniciarSubtitle.innerHTML = `Es trauran tots els personatges col·locats i totes les marques <strong>✕</strong> (en ${victim.nom} continuarà fix a ${victim.posicioCorrecta}).`;
+    }
   }
 
   function renderCoords() {
@@ -564,10 +666,68 @@ const GAME_CONFIG = {
       const tag = document.createElement('span');
       tag.className = 'room-label-tag';
       tag.textContent = room.nom;
-      tag.style.top = `${room.etiqueta.topPct}%`;
-      tag.style.left = `${room.etiqueta.leftPct}%`;
+      if (room.etiqueta.topPct !== undefined) tag.style.top = `${room.etiqueta.topPct}%`;
+      if (room.etiqueta.leftPct !== undefined) tag.style.left = `${room.etiqueta.leftPct}%`;
+      if (room.etiqueta.rightPct !== undefined) tag.style.right = `${room.etiqueta.rightPct}%`;
       els.roomLabelsLayer.appendChild(tag);
     });
+  }
+
+  function renderFurnitureLayer() {
+    els.furnitureLayer.innerHTML = '';
+
+    // 1. Mobles i objectes foscos (combinats sobre les caselles que ocupen)
+    GAME_CONFIG.objectesTauler.forEach((obj) => {
+      const colIdx = COLS.indexOf(obj.colIni);
+      const rowIdx = obj.filaIni - 1;
+
+      const block = document.createElement('div');
+      block.className = 'furniture-block';
+      if (obj.estil === 'round') block.classList.add('is-round');
+      if (obj.estil === 'corner-car') block.classList.add('is-corner-car');
+
+      block.style.left = `${(colIdx / 9) * 100}%`;
+      block.style.top = `${(rowIdx / 9) * 100}%`;
+      block.style.width = `${(obj.ampleCols / 9) * 100}%`;
+      block.style.height = `${(obj.altFiles / 9) * 100}%`;
+
+      const inner = document.createElement('div');
+      inner.className = 'furniture-inner';
+
+      const emoji = document.createElement('span');
+      emoji.className = 'furniture-emoji';
+      emoji.textContent = obj.emoji;
+
+      const label = document.createElement('span');
+      label.className = 'furniture-label';
+      label.textContent = obj.etiquetaCurta || obj.nom;
+
+      inner.appendChild(emoji);
+      inner.appendChild(label);
+      block.appendChild(inner);
+      els.furnitureLayer.appendChild(block);
+    });
+
+    // 2. Vidre vermell (entre Despatx i Carrer)
+    const vidre = GAME_CONFIG.vidreVermell;
+    if (vidre) {
+      const cIni = COLS.indexOf(vidre.colIni);
+      const cFi = COLS.indexOf(vidre.colFi);
+      const bar = document.createElement('div');
+      bar.className = 'glass-window-bar';
+      bar.style.top = `${(vidre.despresDeFila / 9) * 100}%`;
+      bar.style.left = `${(cIni / 9) * 100}%`;
+      bar.style.width = `${((cFi - cIni + 1) / 9) * 100}%`;
+
+      if (vidre.etiqueta) {
+        const tag = document.createElement('span');
+        tag.className = 'glass-window-tag';
+        tag.textContent = vidre.etiqueta;
+        bar.appendChild(tag);
+      }
+
+      els.furnitureLayer.appendChild(bar);
+    }
   }
 
   function renderActiveTool() {
@@ -675,7 +835,7 @@ const GAME_CONFIG = {
       COLS.forEach((colLetter, cIdx) => {
         const coord = `${colLetter}${rowNum}`;
         const room = getRoomAt(colLetter, rowNum);
-        const obj = getObjectAt(coord);
+        const furniture = getFurnitureAt(coord);
         const placedCharId = state.placements[coord] || null;
         const placedChar = placedCharId ? getCharacterById(placedCharId) : null;
         const hasX = state.xMarks.has(coord);
@@ -693,8 +853,10 @@ const GAME_CONFIG = {
           cell.classList.add(room.classe);
           ariaParts.push(room.nom);
         }
-        if (obj) ariaParts.push(obj.nom);
-        if (placedChar) {
+        if (furniture) {
+          cell.classList.add('is-furniture');
+          ariaParts.push(`ocupada per ${furniture.nom}`);
+        } else if (placedChar) {
           ariaParts.push(fixed ? `${placedChar.nom} (fix)` : placedChar.nom);
         } else if (hasX) {
           ariaParts.push('descartada amb X');
@@ -726,17 +888,12 @@ const GAME_CONFIG = {
         }
         if (fixed) cell.classList.add('is-fixed-cell');
         if (placedChar) cell.classList.add('has-token');
+        if (hasX) cell.classList.add('has-x');
 
-        // Objecte del plànol de reserva (☕, 🪴, 🖨️)
-        if (obj) {
-          const objEl = document.createElement('div');
-          objEl.className = 'cell-object';
-          objEl.innerHTML = `<span class="cell-object-emoji" aria-hidden="true">${obj.emoji}</span><span class="cell-object-name">${obj.nom}</span>`;
-          cell.appendChild(objEl);
-        }
-
-        // Fitxa de personatge o marca X
-        if (placedChar) {
+        // Fitxa de personatge o marca X (només en caselles lliures de mobles)
+        if (furniture) {
+          cell.title = `${coord} — ${furniture.nom} (casella ocupada)`;
+        } else if (placedChar) {
           const token = document.createElement('div');
           token.className = 'board-token';
 
@@ -832,7 +989,7 @@ const GAME_CONFIG = {
   function handleCharacterClick(personatge) {
     if (personatge.esVictima) {
       showFeedback(
-        `🔒 ${personatge.nom} és la víctima i sempre resta fix a la casella ${personatge.posicioCorrecta}.`,
+        `🔒 En ${personatge.nom} és la víctima i sempre resta fix a la casella ${personatge.posicioCorrecta}.`,
         'info'
       );
       return;
@@ -850,7 +1007,7 @@ const GAME_CONFIG = {
   }
 
   function toggleXMark(coord) {
-    if (isFixedCell(coord) || state.placements[coord]) {
+    if (isFixedCell(coord) || getFurnitureAt(coord) || state.placements[coord]) {
       return;
     }
     if (state.xMarks.has(coord)) {
@@ -863,10 +1020,19 @@ const GAME_CONFIG = {
   }
 
   function handleCellLeftClick(coord) {
+    const furniture = getFurnitureAt(coord);
+    if (furniture) {
+      showFeedback(
+        `${furniture.emoji} Aquesta casella està ocupada per «${furniture.nom}»! Els personatges només poden anar a caselles lliures.`,
+        'info'
+      );
+      return;
+    }
+
     if (isFixedCell(coord)) {
       const victim = getVictim();
       showFeedback(
-        `🔒 ${victim.nom} és fix a ${victim.posicioCorrecta} i no es pot moure.`,
+        `🔒 En ${victim.nom} és fix a ${victim.posicioCorrecta} i no es pot moure.`,
         'info'
       );
       return;
@@ -1077,10 +1243,9 @@ const GAME_CONFIG = {
     if (!state.pickedSuspectId) return;
 
     const suspect = getCharacterById(state.pickedSuspectId);
+    const victim = getVictim();
     if (!suspect) return;
 
-    // Si la configuració exigeix el tauler complet i correcte, ho comprovem primer
-    // per no revelar el culpable abans d'hora
     if (GAME_CONFIG.requereixTaulerComplet && !isBoardCompletelyCorrect()) {
       els.accuseFeedback.textContent =
         '📋 Encara no tens el tauler 9×9 completat correctament! Col·loca tots els personatges sense errors per poder demostrar la teva acusació.';
@@ -1089,12 +1254,11 @@ const GAME_CONFIG = {
     }
 
     if (!suspect.esCulpable) {
-      els.accuseFeedback.textContent = `❌ Mmm... ${suspect.nom} té coartada! Recorda que el culpable és l'única persona que es troba sola a la mateixa habitació que en Jordi.`;
+      els.accuseFeedback.textContent = `❌ Mmm... en ${suspect.nom} té coartada! Recorda que el culpable és l'única persona que es troba sola a la mateixa habitació que en ${victim ? victim.nom : 'la víctima'}.`;
       els.accuseFeedback.className = 'modal-feedback';
       return;
     }
 
-    // VICTÒRIA!
     closeModal('modal-acusar');
     openVictoryModal(suspect);
   }
@@ -1114,7 +1278,7 @@ const GAME_CONFIG = {
     details.innerHTML = `
       <div class="victory-culprit-label">Culpable descobert!</div>
       <div class="victory-culprit-name">${culprit.nom} (${culprit.posicioCorrecta})</div>
-      <div class="victory-culprit-note">Sola a la mateixa habitació que en ${victim ? victim.nom : 'Jordi'}!</div>
+      <div class="victory-culprit-note">Sol a la mateixa habitació que en ${victim ? victim.nom : 'la víctima'}!</div>
     `;
     els.victoryCulpritCard.appendChild(avatar);
     els.victoryCulpritCard.appendChild(details);
@@ -1221,12 +1385,10 @@ const GAME_CONFIG = {
     els.btnConfirmAccuse.addEventListener('click', handleConfirmAccusation);
     els.btnMoreConfetti.addEventListener('click', launchConfetti);
 
-    // Botons de tancament dels modals
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
     });
 
-    // Tancar modal en clicar el fons fosc
     document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) {
@@ -1235,7 +1397,6 @@ const GAME_CONFIG = {
       });
     });
 
-    // Dreceres de teclat (Escape per tancar modals, X per alternar Mode X)
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach((m) => {
@@ -1261,6 +1422,7 @@ const GAME_CONFIG = {
     renderHeader();
     renderCoords();
     renderRoomLabels();
+    renderFurnitureLayer();
     renderActiveTool();
     renderCharacters();
     renderBoard();

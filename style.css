@@ -19,15 +19,20 @@
   --accent-mint-light: #d7f7ee;
   --accent-blue: #6ec1ff;
   --accent-red: #e63946;
-  --accent-red-soft: rgba(230, 57, 70, 0.22);
+  --accent-red-soft: rgba(230, 57, 70, 0.25);
 
-  /* Habitacions de reserva (colors pastel diferenciats) */
-  --room-cuina: #fff0c2;
-  --room-reunions: #d8eeff;
-  --room-passadis: #f8e2cf;
-  --room-despatx: #daf3dc;
-  --room-bany: #d0f4f2;
-  --room-carrer: #e5e2dc;
+  /* Habitacions del plànol de reserva (fidels al plànol del despatx) */
+  --room-cuina: #f3c18b;
+  --room-passadis: #dbe685;
+  --room-reunions: #8ec9eb;
+  --room-lavabos: #8ce4ea;
+  --room-despatx: #8ad495;
+  --room-carrer: #bdbab5;
+
+  /* Mobles foscos i vidre vermell */
+  --furniture-bg: #474745;
+  --furniture-bg-light: #5c5c59;
+  --glass-red: #ff3b3b;
 
   /* Geometria còmic */
   --border-w: 3px;
@@ -91,7 +96,7 @@ body {
 
 /* Contenidor principal */
 .page-wrapper {
-  max-width: 1320px;
+  max-width: 1340px;
   margin: 0 auto;
   padding: 18px 18px 36px;
 }
@@ -188,7 +193,7 @@ body {
 
 .game-layout {
   display: grid;
-  grid-template-columns: minmax(255px, 295px) minmax(460px, 1fr) minmax(265px, 325px);
+  grid-template-columns: minmax(255px, 295px) minmax(460px, 1fr) minmax(265px, 330px);
   gap: 20px;
   align-items: start;
 }
@@ -470,7 +475,7 @@ body {
 /* Marc del tauler amb coordenades A-I i 1-9 */
 .board-frame {
   width: 100%;
-  max-width: 590px;
+  max-width: 600px;
   margin: 0 auto;
 }
 
@@ -538,7 +543,8 @@ body {
   background-repeat: no-repeat;
 }
 
-.board-stage.has-custom-board .room-labels-layer {
+.board-stage.has-custom-board .room-labels-layer,
+.board-stage.has-custom-board .furniture-layer {
   display: none;
 }
 
@@ -548,8 +554,98 @@ body {
   border-width: 1px !important;
 }
 
-.board-stage.has-custom-board .cell-object {
-  display: none;
+/* Capa de mobles/objectes foscos i vidre vermell (mode plànol de reserva) */
+.furniture-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.furniture-block {
+  position: absolute;
+  padding: 5px;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.furniture-inner {
+  width: 100%;
+  height: 100%;
+  background: var(--furniture-bg);
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 rgba(30, 27, 24, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.furniture-block.is-round .furniture-inner {
+  border-radius: 999px;
+}
+
+.furniture-block.is-corner-car {
+  padding: 6px 0 0 6px;
+}
+
+.furniture-block.is-corner-car .furniture-inner {
+  border-radius: 14px 0 0 0;
+  border-right: none;
+  border-bottom: none;
+}
+
+.furniture-emoji {
+  font-size: clamp(0.82rem, 1.5vw, 1.18rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.furniture-label {
+  font-family: var(--font-display);
+  font-size: clamp(0.42rem, 0.7vw, 0.56rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: #f4f1ea;
+  letter-spacing: 0.01em;
+}
+
+/* Línia vermella del vidre entre Despatx (fila 7) i Carrer (fila 8) */
+.glass-window-bar {
+  position: absolute;
+  height: 8px;
+  transform: translateY(-50%);
+  background: var(--glass-red);
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  border-left: 2px solid var(--ink);
+  box-shadow: 0 2px 0 rgba(30, 27, 24, 0.25);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 3.5%;
+}
+
+.glass-window-tag {
+  font-family: var(--font-display);
+  font-size: clamp(0.45rem, 0.7vw, 0.56rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--glass-red);
+  color: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 0 6px;
+  line-height: 1.25;
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
 /* Capa d'etiquetes d'habitacions (mode plànol de reserva) */
@@ -557,29 +653,28 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
+  z-index: 4;
 }
 
 .room-label-tag {
   position: absolute;
   font-family: var(--font-display);
-  font-size: clamp(0.56rem, 1.05vw, 0.72rem);
+  font-size: clamp(0.52rem, 0.95vw, 0.68rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--ink);
-  background: rgba(255, 253, 248, 0.88);
-  border: 1.5px solid var(--ink);
+  color: #ffffff;
+  background: var(--ink);
+  border: 1.5px solid #ffffff;
   border-radius: 6px;
   padding: 1px 6px;
-  box-shadow: 1px 1px 0 var(--ink);
+  box-shadow: 1.5px 1.5px 0 rgba(30, 27, 24, 0.45);
   white-space: nowrap;
 }
 
-/* Graella 9x9 */
+/* Graella 9x9 (sense z-index propi perquè les fitxes puguin quedar sobre les etiquetes) */
 .board-grid {
   position: relative;
-  z-index: 2;
   width: 100%;
   height: 100%;
   display: grid;
@@ -589,7 +684,8 @@ body {
 
 .board-cell {
   position: relative;
-  border: 1px dashed rgba(30, 27, 24, 0.24);
+  z-index: 1;
+  border: 1.5px solid rgba(30, 27, 24, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -600,23 +696,32 @@ body {
   overflow: hidden;
 }
 
-.board-cell:hover:not(.is-fixed-cell) {
+.board-cell:hover:not(.is-fixed-cell):not(.is-furniture) {
   box-shadow: inset 0 0 0 2.5px var(--ink);
-  z-index: 5;
+  z-index: 7;
 }
 
 .board-cell:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 3px #1e1b18;
+  z-index: 7;
+}
+
+.board-cell.has-token,
+.board-cell.has-x {
   z-index: 6;
+}
+
+.board-cell.is-furniture {
+  cursor: not-allowed;
 }
 
 /* Colors de reserva per habitació */
 .board-cell.room-cuina { background-color: var(--room-cuina); }
-.board-cell.room-reunions { background-color: var(--room-reunions); }
 .board-cell.room-passadis { background-color: var(--room-passadis); }
+.board-cell.room-reunions { background-color: var(--room-reunions); }
+.board-cell.room-lavabos { background-color: var(--room-lavabos); }
 .board-cell.room-despatx { background-color: var(--room-despatx); }
-.board-cell.room-bany { background-color: var(--room-bany); }
 .board-cell.room-carrer { background-color: var(--room-carrer); }
 
 /* Parets gruixudes estil còmic entre habitacions diferents */
@@ -631,41 +736,9 @@ body {
   position: absolute;
   inset: 0;
   background: var(--accent-red-soft);
-  box-shadow: inset 0 0 0 2px rgba(230, 57, 70, 0.55);
+  box-shadow: inset 0 0 0 2px rgba(230, 57, 70, 0.6);
   pointer-events: none;
   z-index: 4;
-}
-
-/* Objectes de reserva (☕ C3, 🪴 I4, 🖨️ B5) */
-.cell-object {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  pointer-events: none;
-  z-index: 2;
-  transition: opacity 0.15s ease;
-}
-
-.cell-object-emoji {
-  font-size: clamp(1.1rem, 2.2vw, 1.55rem);
-  filter: drop-shadow(1px 1px 0 rgba(30, 27, 24, 0.35));
-}
-
-.cell-object-name {
-  font-family: var(--font-display);
-  font-size: clamp(0.45rem, 0.72vw, 0.56rem);
-  font-weight: 700;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.8);
-  border-radius: 4px;
-  padding: 0 3px;
-  margin-top: 1px;
-}
-
-.board-cell.has-token .cell-object {
-  opacity: 0.2;
 }
 
 /* Marca X vermella de descart */
@@ -677,7 +750,7 @@ body {
   font-weight: 700;
   color: var(--accent-red);
   line-height: 1;
-  text-shadow: 1.5px 1.5px 0 rgba(255, 255, 255, 0.85);
+  text-shadow: 1.5px 1.5px 0 rgba(255, 255, 255, 0.9);
   pointer-events: none;
   animation: stampPop 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -696,7 +769,7 @@ body {
 /* Fitxa de personatge col·locada al tauler */
 .board-token {
   position: absolute;
-  inset: 3px;
+  inset: 2px;
   z-index: 6;
   display: flex;
   flex-direction: column;
@@ -718,7 +791,7 @@ body {
 }
 
 .token-avatar {
-  width: 72%;
+  width: 74%;
   aspect-ratio: 1 / 1;
   max-width: 42px;
   max-height: 42px;
@@ -814,13 +887,25 @@ body {
   font-weight: 900;
 }
 
-.legend-objects {
+.legend-glass {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: var(--bg-soft);
   border: 1.5px solid var(--ink);
   border-radius: 999px;
   padding: 2px 9px;
   color: var(--ink);
   font-size: 0.76rem;
+}
+
+.legend-glass-line {
+  display: inline-block;
+  width: 18px;
+  height: 6px;
+  background: var(--glass-red);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
 }
 
 .board-actions {
@@ -935,6 +1020,7 @@ body {
   font-size: 0.84rem;
   font-weight: 700;
   color: var(--ink-muted);
+  line-height: 1.35;
 }
 
 .clues-list {
@@ -1019,7 +1105,7 @@ body {
 }
 
 .clue-text {
-  font-size: 0.9rem;
+  font-size: 0.89rem;
   font-weight: 700;
   line-height: 1.4;
   color: var(--ink);
@@ -1460,18 +1546,30 @@ body {
   }
 
   .room-label-tag {
-    font-size: 0.5rem;
+    font-size: 0.46rem;
     padding: 0 4px;
   }
 }
 
 @media (max-width: 540px) {
-  .cell-object-name {
+  .furniture-block {
+    padding: 3px;
+  }
+
+  .furniture-label {
     display: none;
   }
 
-  .cell-object-emoji {
-    font-size: 1.25rem;
+  .furniture-emoji {
+    font-size: 1rem;
+  }
+
+  .glass-window-bar {
+    height: 6px;
+  }
+
+  .glass-window-tag {
+    display: none;
   }
 
   .board-token {

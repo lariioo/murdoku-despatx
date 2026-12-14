@@ -79,6 +79,8 @@
             <div class="board-stage" id="board-stage">
               <!-- Etiquetes d'habitacions (només visibles en el plànol de reserva) -->
               <div class="room-labels-layer" id="room-labels-layer" aria-hidden="true"></div>
+              <!-- Mobles/objectes i vidre vermell (només visibles en el plànol de reserva) -->
+              <div class="furniture-layer" id="furniture-layer" aria-hidden="true"></div>
               <!-- Graella interactiva de 81 caselles -->
               <div class="board-grid" id="board-grid" role="grid" aria-label="Tauler Murdoku 9x9"></div>
             </div>
@@ -89,7 +91,7 @@
         <div class="board-legend" id="board-legend">
           <span class="legend-item"><kbd>Clic esq.</kbd> col·locar / treure</span>
           <span class="legend-item"><kbd>Clic dret</kbd> o <strong>Mode X</strong> marcar <span class="legend-x">✕</span></span>
-          <span class="legend-objects" id="legend-objects">☕ C3 · 🪴 I4 · 🖨️ B5</span>
+          <span class="legend-glass"><span class="legend-glass-line" aria-hidden="true"></span> Vidre (Despatx → Carrer)</span>
         </div>
 
         <!-- BOTONERA D'ACCIONS -->
@@ -112,13 +114,13 @@
           <h2 id="heading-clues">🗒️ Pistes del cas</h2>
           <span class="panel-hint" id="clues-progress">0/8</span>
         </div>
-        <p class="clues-intro">Marca cada pista quan l'hagis aplicada al tauler:</p>
+        <p class="clues-intro">Els personatges no poden trepitjar els mobles foscos. Marca cada pista quan l'hagis resolt:</p>
         <ul id="clues-list" class="clues-list"></ul>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>Murdoku del Despatx · Fets amb molta deducció (i croquetes) 🥟</p>
+      <p>Murdoku del Despatx · Fet amb molta deducció (i croquetes) 🥟</p>
     </footer>
   </div>
 
@@ -129,7 +131,7 @@
       <div class="modal-badge">⚖️ MOMENT DE LA VERITAT</div>
       <h2 id="modal-acusar-title" class="modal-title">Qui s'ha menjat el tàper de croquetes?</h2>
       <p class="modal-subtitle" id="modal-acusar-subtitle">
-        Escull el sospitós que creus que és l'única persona sola a la mateixa habitació que en Jordi.
+        Escull el sospitós que creus que és l'única persona sola a la mateixa habitació que la víctima.
       </p>
 
       <div id="accuse-feedback" class="modal-feedback hidden" role="alert"></div>
@@ -176,8 +178,8 @@
     <div class="modal-card modal-small">
       <button type="button" class="modal-close" data-close-modal="modal-reiniciar" aria-label="Tancar">✕</button>
       <h2 id="modal-reiniciar-title" class="modal-title">Reiniciar el tauler?</h2>
-      <p class="modal-subtitle">
-        Es trauran tots els personatges col·locats i totes les marques <strong>✕</strong> (en Jordi continuarà fix a B1).
+      <p class="modal-subtitle" id="modal-reiniciar-subtitle">
+        Es trauran tots els personatges col·locats i totes les marques <strong>✕</strong> (la víctima continuarà fixa a la seva casella).
       </p>
       <div class="modal-footer-actions">
         <button type="button" class="btn btn-neutral" data-close-modal="modal-reiniciar">Cancel·lar</button>
