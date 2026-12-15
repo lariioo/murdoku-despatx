@@ -51,19 +51,32 @@
 
           <div class="active-tool-bar" id="active-tool-bar" aria-live="polite">
             <span class="active-tool-label">Eina activa:</span>
-            <span class="active-tool-value" id="active-tool-value">Selecciona un personatge</span>
+            <span class="active-tool-value" id="active-tool-value">Selecciona un sospitós</span>
           </div>
 
-          <button
-            type="button"
-            id="btn-mode-x"
-            class="btn btn-tool"
-            aria-pressed="false"
-            title="Activa o desactiva el Mode X per marcar caselles descartades (també pots fer clic dret)"
-          >
-            <span class="btn-x-mark" aria-hidden="true">✕</span>
-            <span>Mode X</span>
-          </button>
+          <div class="board-tool-buttons">
+            <button
+              type="button"
+              id="btn-mode-maybe"
+              class="btn btn-tool btn-tool-maybe"
+              aria-pressed="false"
+              title="Activa o desactiva el Mode ? per marcar on podria estar el sospitós seleccionat (drecera: ? o Shift+clic)"
+            >
+              <span class="btn-q-mark" aria-hidden="true">?</span>
+              <span>Mode ?</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-mode-x"
+              class="btn btn-tool"
+              aria-pressed="false"
+              title="Activa o desactiva el Mode X per marcar caselles descartades (també pots fer clic dret)"
+            >
+              <span class="btn-x-mark" aria-hidden="true">✕</span>
+              <span>Mode X</span>
+            </button>
+          </div>
         </div>
 
         <!-- MISSATGE DE FEEDBACK (COMPROVACIÓ / CONFLICTES) -->
@@ -92,6 +105,7 @@
 
         <div class="board-legend" id="board-legend">
           <span class="legend-item"><kbd>Clic esq.</kbd> col·locar / treure</span>
+          <span class="legend-item"><strong>Mode ?</strong> o <kbd>Shift+clic</kbd> possibles <span class="legend-q">?</span></span>
           <span class="legend-item"><kbd>Clic dret</kbd> o <strong>Mode X</strong> marcar <span class="legend-x">✕</span></span>
           <span class="legend-glass"><span class="legend-glass-line" aria-hidden="true"></span> Vidre (Despatx → Carrer)</span>
         </div>
@@ -181,7 +195,7 @@
       <button type="button" class="modal-close" data-close-modal="modal-reiniciar" aria-label="Tancar">✕</button>
       <h2 id="modal-reiniciar-title" class="modal-title">Reiniciar el tauler?</h2>
       <p class="modal-subtitle" id="modal-reiniciar-subtitle">
-        Es trauran tots els personatges col·locats i totes les marques <strong>✕</strong> (la víctima continuarà fixa a la seva casella).
+        Es trauran tots els personatges col·locats i totes les marques <strong>✕</strong> i <strong>?</strong> (la víctima continuarà fixa a la seva casella).
       </p>
       <div class="modal-footer-actions">
         <button type="button" class="btn btn-neutral" data-close-modal="modal-reiniciar">Cancel·lar</button>

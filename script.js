@@ -383,9 +383,11 @@ const GAME_CONFIG = {
   const state = {
     placements: {}, // { 'B2': 'pere', 'D1': 'roger', ... }
     xMarks: new Set(), // Set<'A1' | ...>
+    notes: {}, // { 'D7': Set<'dani' | ...>, ... }
     checkedClues: new Set(), // Set<number>
     selectedCharId: null,
     modeX: false,
+    modeMaybe: false,
     pickedSuspectId: null,
     imageStatus: {}, // { charId: true | false }
     furnitureImageStatus: {}, // { objId: true | false }
@@ -409,6 +411,7 @@ const GAME_CONFIG = {
     charactersList: document.getElementById('characters-list'),
     activeToolBar: document.getElementById('active-tool-bar'),
     activeToolValue: document.getElementById('active-tool-value'),
+    btnModeMaybe: document.getElementById('btn-mode-maybe'),
     btnModeX: document.getElementById('btn-mode-x'),
     feedbackBanner: document.getElementById('feedback-banner'),
     coordCols: document.getElementById('coord-cols'),
@@ -483,15 +486,50 @@ const GAME_CONFIG = {
     return victim && victim.posicioCorrecta === coord;
   }
 
+  function getNotesAt(coord) {
+    const set = state.notes[coord];
+    if (!set || set.size === 0) return [];
+    return GAME_CONFIG.personatges.filter((p) => set.has(p.id)).map((p) => p.id);
+  }
+
+  function getCharacterNoteCoords(charId) {
+    const coords = [];
+    for (const [coord, set] of Object.entries(state.notes)) {
+      if (set && set.has(charId)) coords.push(coord);
+    }
+    return coords.sort();
+  }
+
+  function clearNotesAt(coord) {
+    delete state.notes[coord];
+  }
+
+  function clearNotesForChar(charId) {
+    for (const [coord, set] of Object.entries(state.notes)) {
+      if (!set) continue;
+      set.delete(charId);
+      if (set.size === 0) {
+        delete state.notes[coord];
+      }
+    }
+  }
+
   /* ------------------------------------------------------------------------
      PERSISTÈNCIA LOCAL
      ------------------------------------------------------------------------ */
 
   function saveState() {
     try {
+      const serializedNotes = {};
+      for (const [coord, set] of Object.entries(state.notes)) {
+        if (set && set.size > 0) {
+          serializedNotes[coord] = Array.from(set);
+        }
+      }
       const payload = {
         placements: state.placements,
         xMarks: Array.from(state.xMarks),
+        notes: serializedNotes,
         checkedClues: Array.from(state.checkedClues),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -504,6 +542,7 @@ const GAME_CONFIG = {
     const victim = getVictim();
     state.placements = {};
     state.xMarks = new Set();
+    state.notes = {};
     state.checkedClues = new Set();
 
     try {
@@ -523,6 +562,26 @@ const GAME_CONFIG = {
               if (!getFurnitureAt(coord)) state.xMarks.add(coord);
             });
           }
+          if (parsed.notes && typeof parsed.notes === 'object') {
+            for (const [coord, charIds] of Object.entries(parsed.notes)) {
+              if (
+                !Array.isArray(charIds) ||
+                getFurnitureAt(coord) ||
+                state.placements[coord] ||
+                state.xMarks.has(coord)
+              ) {
+                continue;
+              }
+              const validSet = new Set();
+              charIds.forEach((charId) => {
+                const char = getCharacterById(charId);
+                if (char && !char.esVictima) validSet.add(charId);
+              });
+              if (validSet.size > 0) {
+                state.notes[coord] = validSet;
+              }
+            }
+          }
           if (Array.isArray(parsed.checkedClues)) {
             parsed.checkedClues.forEach((idx) => state.checkedClues.add(idx));
           }
@@ -541,6 +600,7 @@ const GAME_CONFIG = {
       }
       state.placements[victim.posicioCorrecta] = victim.id;
       state.xMarks.delete(victim.posicioCorrecta);
+      clearNotesAt(victim.posicioCorrecta);
     }
   }
 
@@ -707,7 +767,7 @@ const GAME_CONFIG = {
 
     if (victim) {
       els.modalAcusarSubtitle.textContent = `Escull el sospitós que creus que és l'única persona sola a la mateixa habitació que en ${victim.nom}.`;
-      els.modalReiniciarSubtitle.innerHTML = `Es trauran tots els personatges col·locats i totes les marques <strong>✕</strong> (en ${victim.nom} continuarà fix a ${victim.posicioCorrecta}).`;
+      els.modalReiniciarSubtitle.innerHTML = `Es trauran tots els personatges col·locats i totes les marques <strong>✕</strong> i <strong>?</strong> (en ${victim.nom} continuarà fix a ${victim.posicioCorrecta}).`;
     }
   }
 
@@ -749,7 +809,12 @@ const GAME_CONFIG = {
   }
 
   function isCellMarked(coord) {
-    return Boolean(state.placements[coord] || state.xMarks.has(coord) || getFurnitureAt(coord));
+    return Boolean(
+      state.placements[coord] ||
+        state.xMarks.has(coord) ||
+        (state.notes[coord] && state.notes[coord].size > 0) ||
+        getFurnitureAt(coord)
+    );
   }
 
   function renderRoomLabels() {
@@ -862,11 +927,27 @@ const GAME_CONFIG = {
     els.btnModeX.classList.toggle('is-active', state.modeX);
     els.btnModeX.setAttribute('aria-pressed', String(state.modeX));
 
-    els.activeToolBar.classList.remove('is-mode-x', 'is-char-active');
+    if (els.btnModeMaybe) {
+      els.btnModeMaybe.classList.toggle('is-active', state.modeMaybe);
+      els.btnModeMaybe.setAttribute('aria-pressed', String(state.modeMaybe));
+    }
+
+    els.activeToolBar.classList.remove('is-mode-x', 'is-mode-maybe', 'is-char-active');
 
     if (state.modeX) {
       els.activeToolBar.classList.add('is-mode-x');
-      els.activeToolValue.textContent = 'Mode ✕ (clica caselles per descartar)';
+      els.activeToolValue.textContent = 'Mode ✕ · descarta caselles';
+      return;
+    }
+
+    if (state.modeMaybe) {
+      els.activeToolBar.classList.add('is-mode-maybe');
+      if (state.selectedCharId) {
+        const char = getCharacterById(state.selectedCharId);
+        els.activeToolValue.textContent = `Possible (?): ${char.nom}`;
+      } else {
+        els.activeToolValue.textContent = 'Mode ? · tria un sospitós';
+      }
       return;
     }
 
@@ -877,7 +958,7 @@ const GAME_CONFIG = {
       return;
     }
 
-    els.activeToolValue.textContent = 'Selecciona un personatge';
+    els.activeToolValue.textContent = 'Selecciona un sospitós';
   }
 
   function renderCharacters() {
@@ -887,6 +968,7 @@ const GAME_CONFIG = {
 
     GAME_CONFIG.personatges.forEach((personatge) => {
       const pos = getCharacterPosition(personatge.id);
+      const noteCoords = getCharacterNoteCoords(personatge.id);
       const isSelected = !state.modeX && state.selectedCharId === personatge.id;
       const isFixed = Boolean(personatge.esVictima);
 
@@ -911,6 +993,15 @@ const GAME_CONFIG = {
         badge.textContent = `🔒 ${personatge.posicioCorrecta}`;
         badge.title = `Víctima fixa a ${personatge.posicioCorrecta}`;
         card.appendChild(badge);
+      } else if (isSelected && state.modeMaybe) {
+        const badge = document.createElement('span');
+        badge.className = 'char-status-badge badge-selected-maybe';
+        badge.textContent = noteCoords.length > 0 ? `? (${noteCoords.length})` : '? Actiu';
+        badge.title =
+          noteCoords.length > 0
+            ? `Mode ? actiu — Possibles: ${noteCoords.join(', ')}`
+            : 'Mode ? actiu — Clica caselles possibles';
+        card.appendChild(badge);
       } else if (isSelected) {
         const badge = document.createElement('span');
         badge.className = 'char-status-badge badge-selected';
@@ -920,6 +1011,12 @@ const GAME_CONFIG = {
         const badge = document.createElement('span');
         badge.className = 'char-status-badge badge-placed';
         badge.textContent = `✓ ${pos}`;
+        card.appendChild(badge);
+      } else if (noteCoords.length > 0) {
+        const badge = document.createElement('span');
+        badge.className = 'char-status-badge badge-maybe';
+        badge.textContent = `? ${noteCoords.length}`;
+        badge.title = `Possibles caselles: ${noteCoords.join(', ')}`;
         card.appendChild(badge);
       }
 
@@ -961,6 +1058,8 @@ const GAME_CONFIG = {
         const placedCharId = state.placements[coord] || null;
         const placedChar = placedCharId ? getCharacterById(placedCharId) : null;
         const hasX = state.xMarks.has(coord);
+        const noteIds = getNotesAt(coord);
+        const hasNotes = noteIds.length > 0;
         const fixed = isFixedCell(coord);
 
         const cell = document.createElement('button');
@@ -982,6 +1081,9 @@ const GAME_CONFIG = {
           ariaParts.push(fixed ? `${placedChar.nom} (fix)` : placedChar.nom);
         } else if (hasX) {
           ariaParts.push('descartada amb X');
+        } else if (hasNotes) {
+          const names = noteIds.map((id) => getCharacterById(id)?.nom).filter(Boolean);
+          ariaParts.push(`possible: ${names.join(', ')}`);
         }
         cell.setAttribute('aria-label', ariaParts.join(', '));
 
@@ -1011,8 +1113,14 @@ const GAME_CONFIG = {
         if (fixed) cell.classList.add('is-fixed-cell');
         if (placedChar) cell.classList.add('has-token');
         if (hasX) cell.classList.add('has-x');
+        if (hasNotes) {
+          cell.classList.add('has-notes');
+          if (!state.modeX && state.selectedCharId && noteIds.includes(state.selectedCharId)) {
+            cell.classList.add('has-selected-note');
+          }
+        }
 
-        // Fitxa de personatge o marca X (només en caselles lliures de mobles)
+        // Fitxa de personatge, marca X o notes d'interrogant (només en caselles lliures de mobles)
         if (furniture) {
           cell.title = `${coord} — ${furniture.nom} (casella ocupada)`;
         } else if (placedChar) {
@@ -1045,11 +1153,58 @@ const GAME_CONFIG = {
           xEl.textContent = '✕';
           cell.appendChild(xEl);
           cell.title = `${coord} descartada — Clic dret per treure la X`;
+        } else if (hasNotes) {
+          const noteChars = noteIds.map((id) => getCharacterById(id)).filter(Boolean);
+          if (noteChars.length === 1) {
+            const c = noteChars[0];
+            const noteWrap = document.createElement('div');
+            noteWrap.className = 'board-note-single';
+
+            const avatar = createAvatarElement(c, 'note-avatar');
+            const namePill = document.createElement('span');
+            namePill.className = 'note-name';
+            namePill.textContent = `${c.nom}?`;
+
+            const qBadge = document.createElement('span');
+            qBadge.className = 'note-q-badge';
+            qBadge.textContent = '?';
+
+            noteWrap.appendChild(avatar);
+            noteWrap.appendChild(namePill);
+            noteWrap.appendChild(qBadge);
+            cell.appendChild(noteWrap);
+          } else {
+            const notesGrid = document.createElement('div');
+            notesGrid.className = `board-notes-multi ${noteChars.length === 2 ? 'count-2' : 'count-many'}`;
+
+            noteChars.forEach((c) => {
+              const chip = document.createElement('span');
+              chip.className = 'note-chip';
+              chip.style.setProperty('--note-color', c.color || '#ffd24c');
+              if (!state.modeX && state.selectedCharId === c.id) {
+                chip.classList.add('is-selected-char');
+              }
+
+              const qSpan = document.createElement('span');
+              qSpan.className = 'note-chip-q';
+              qSpan.textContent = '?';
+
+              const labelText = noteChars.length === 2 ? c.nom : c.inicials;
+              chip.appendChild(qSpan);
+              chip.appendChild(document.createTextNode(labelText));
+              notesGrid.appendChild(chip);
+            });
+
+            cell.appendChild(notesGrid);
+          }
+
+          const namesList = noteChars.map((c) => c.nom).join(', ');
+          cell.title = `${coord} — Possible: ${namesList} (Mode ? o Shift+clic per editar)`;
         } else {
           cell.title = room ? `${coord} (${room.nom})` : coord;
         }
 
-        cell.addEventListener('click', () => handleCellLeftClick(coord));
+        cell.addEventListener('click', (e) => handleCellLeftClick(coord, e));
         cell.addEventListener('contextmenu', (e) => {
           e.preventDefault();
           handleCellRightClick(coord);
@@ -1126,6 +1281,7 @@ const GAME_CONFIG = {
 
     renderActiveTool();
     renderCharacters();
+    renderBoard();
   }
 
   function toggleXMark(coord) {
@@ -1135,13 +1291,38 @@ const GAME_CONFIG = {
     if (state.xMarks.has(coord)) {
       state.xMarks.delete(coord);
     } else {
+      clearNotesAt(coord);
       state.xMarks.add(coord);
     }
     saveState();
+    renderCharacters();
     renderBoard();
   }
 
-  function handleCellLeftClick(coord) {
+  function toggleNote(coord, charId) {
+    if (isFixedCell(coord) || getFurnitureAt(coord) || state.placements[coord] || !charId) {
+      return;
+    }
+    if (!state.notes[coord]) {
+      state.notes[coord] = new Set();
+    }
+    if (state.notes[coord].has(charId)) {
+      state.notes[coord].delete(charId);
+      if (state.notes[coord].size === 0) {
+        delete state.notes[coord];
+      }
+    } else {
+      state.xMarks.delete(coord);
+      state.notes[coord].add(charId);
+    }
+    saveState();
+    hideFeedback();
+    renderActiveTool();
+    renderCharacters();
+    renderBoard();
+  }
+
+  function handleCellLeftClick(coord, event) {
     const furniture = getFurnitureAt(coord);
     if (furniture) {
       showFeedback(
@@ -1173,6 +1354,27 @@ const GAME_CONFIG = {
       return;
     }
 
+    // Mode ? actiu (o Shift+clic amb un sospitós seleccionat): marca o treu un interrogant
+    const isShiftMaybe = Boolean(event && event.shiftKey && state.selectedCharId);
+    if (state.modeMaybe || isShiftMaybe) {
+      if (state.placements[coord]) {
+        showFeedback(
+          'Aquesta casella ja té un personatge col·locat. Desactiva el Mode ? si el vols treure.',
+          'info'
+        );
+        return;
+      }
+      if (!state.selectedCharId) {
+        showFeedback(
+          '❓ Primer selecciona un sospitós al panell esquerre per marcar on podria estar.',
+          'info'
+        );
+        return;
+      }
+      toggleNote(coord, state.selectedCharId);
+      return;
+    }
+
     // Si hi ha un personatge col·locat a la casella, el treu del tauler
     if (state.placements[coord]) {
       delete state.placements[coord];
@@ -1186,7 +1388,7 @@ const GAME_CONFIG = {
     // Casella buida: col·loca el personatge seleccionat
     if (!state.selectedCharId) {
       showFeedback(
-        '👆 Primer selecciona un personatge al panell de sospitosos, o activa el Mode X.',
+        '👆 Primer selecciona un sospitós al panell esquerre, o activa el Mode ? / Mode X.',
         'info'
       );
       return;
@@ -1199,6 +1401,8 @@ const GAME_CONFIG = {
     }
 
     state.xMarks.delete(coord);
+    clearNotesAt(coord);
+    clearNotesForChar(state.selectedCharId);
     state.placements[coord] = state.selectedCharId;
     state.selectedCharId = null;
 
@@ -1214,13 +1418,25 @@ const GAME_CONFIG = {
     toggleXMark(coord);
   }
 
+  function handleToggleModeMaybe() {
+    state.modeMaybe = !state.modeMaybe;
+    if (state.modeMaybe) {
+      state.modeX = false;
+    }
+    renderActiveTool();
+    renderCharacters();
+    renderBoard();
+  }
+
   function handleToggleModeX() {
     state.modeX = !state.modeX;
     if (state.modeX) {
+      state.modeMaybe = false;
       state.selectedCharId = null;
     }
     renderActiveTool();
     renderCharacters();
+    renderBoard();
   }
 
   function handleCheckProgress() {
@@ -1283,8 +1499,10 @@ const GAME_CONFIG = {
       state.placements[victim.posicioCorrecta] = victim.id;
     }
     state.xMarks.clear();
+    state.notes = {};
     state.selectedCharId = null;
     state.modeX = false;
+    state.modeMaybe = false;
 
     saveState();
     hideFeedback();
@@ -1499,6 +1717,9 @@ const GAME_CONFIG = {
      ------------------------------------------------------------------------ */
 
   function bindEvents() {
+    if (els.btnModeMaybe) {
+      els.btnModeMaybe.addEventListener('click', handleToggleModeMaybe);
+    }
     els.btnModeX.addEventListener('click', handleToggleModeX);
     els.btnCheck.addEventListener('click', handleCheckProgress);
     els.btnReset.addEventListener('click', () => openModal('modal-reiniciar'));
@@ -1522,17 +1743,29 @@ const GAME_CONFIG = {
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach((m) => {
-          m.classList.add('hidden');
-        });
+        const openModals = document.querySelectorAll('.modal-backdrop:not(.hidden)');
+        if (openModals.length > 0) {
+          openModals.forEach((m) => m.classList.add('hidden'));
+        } else if (state.modeX || state.modeMaybe || state.selectedCharId) {
+          state.modeX = false;
+          state.modeMaybe = false;
+          state.selectedCharId = null;
+          renderActiveTool();
+          renderCharacters();
+          renderBoard();
+        }
         return;
       }
 
       const anyModalOpen = Boolean(document.querySelector('.modal-backdrop:not(.hidden)'));
-      if (!anyModalOpen && (e.key === 'x' || e.key === 'X')) {
+      if (!anyModalOpen) {
         const tag = document.activeElement?.tagName;
         if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-          handleToggleModeX();
+          if (e.key === 'x' || e.key === 'X') {
+            handleToggleModeX();
+          } else if (e.key === '?' || e.key === 'q' || e.key === 'Q') {
+            handleToggleModeMaybe();
+          }
         }
       }
     });
