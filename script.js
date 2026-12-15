@@ -86,7 +86,7 @@ const GAME_CONFIG = {
     {
       id: 'albert',
       nom: 'Albert',
-      descripcio: 'Fent una «putivuelta».',
+      descripcio: 'Diu que estava fent una «putivuelta».',
       imatge: 'assets/personatge_5.png',
       inicials: 'AL',
       color: '#ffa69e',
